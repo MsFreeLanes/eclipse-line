@@ -1,6 +1,6 @@
-# AGENTS.md — Eclipseline (by Vega Forge)
+# AGENTS.md — Eclipse Line (by Vega Forge)
 
-**Eclipseline** is a Solo-Dev V1.0 daily route-drawing chaos puzzle game by **Vega Forge** (`MsFreeLane`), built with zero bundler and zero Base64 bloat.
+**Eclipse Line** is a Solo-Dev V1.0 daily route-drawing chaos puzzle game by **Vega Forge** (`MsFreeLane`), built with zero bundler and zero Base64 bloat.
 
 ## Quick Run & Packaging
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | Local dev server | `python3 -m http.server 8080` | `http://localhost:8080` |
 | Alternate server | `npm run serve` | `http://localhost:8080` |
-| Itch.io bundle | `npm run zip` | `dist/eclipseline-v1.0.zip` |
+| Itch.io bundle | `npm run zip` | `dist/eclipse-line-v1.0.zip` |
 
 ## 5 Locked Design & Gameplay Rules (Do Not Break)
 

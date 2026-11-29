@@ -1,12 +1,12 @@
 {
-  "name": "eclipseline-web",
+  "name": "eclipse-line-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Eclipseline (by Vega Forge) — Daily Route-Drawing Puzzle Game (Bio-Celestial x Scorn)",
+  "description": "Eclipse Line (by Vega Forge) — Daily Route-Drawing Puzzle Game (Bio-Celestial x Scorn)",
   "scripts": {
     "dev": "python3 -m http.server 8080",
     "serve": "npx --yes serve -l 8080 .",
-    "zip": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');fs.mkdirSync('dist',{recursive:true});const out=path.resolve('dist/eclipseline-v1.0.zip');if(fs.existsSync(out))fs.unlinkSync(out);const items=['index.html','styles.css','src','assets','.nojekyll'].filter(p=>fs.existsSync(p));if(process.platform==='win32'){const ps='Compress-Archive -Path '+items.map(i=>\\\"'\\\"+i+\\\"'\\\").join(',')+' -DestinationPath \\\"'+out+'\\\" -Force';cp.execFileSync('powershell',['-NoProfile','-Command',ps],{stdio:'inherit'});}else{cp.execFileSync('zip',['-r',out,...items],{stdio:'inherit'});}console.log('Created '+out);\""
+    "zip": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');fs.mkdirSync('dist',{recursive:true});const out=path.resolve('dist/eclipse-line-v1.0.zip');if(fs.existsSync(out))fs.unlinkSync(out);const items=['index.html','styles.css','src','assets','.nojekyll'].filter(p=>fs.existsSync(p));if(process.platform==='win32'){const ps='Compress-Archive -Path '+items.map(i=>\\\"'\\\"+i+\\\"'\\\").join(',')+' -DestinationPath \\\"'+out+'\\\" -Force';cp.execFileSync('powershell',['-NoProfile','-Command',ps],{stdio:'inherit'});}else{cp.execFileSync('zip',['-r',out,...items],{stdio:'inherit'});}console.log('Created '+out);\""
   },
   "type": "module"
 }

@@ -2707,7 +2707,7 @@ export function speakBlindBriefing() {
   const ex = clockFaceBearing(map.origin, map.exit);
   const br = map.fastZones[0] ? `${map.fastZones[0].label} at ${clockFaceBearing(map.origin, map.fastZones[0])}` : 'no bridge';
   const hz = map.fires[0] ? `${map.fires[0].label} at ${clockFaceBearing(map.origin, map.fires[0])}` : 'no fire';
-  const text = `Eclipseline Daily Atlas ${dailyAtlas.dayNum}, ${map.name}. `
+  const text = `Eclipse Line Daily Atlas ${dailyAtlas.dayNum}, ${map.name}. `
     + `From Golden Origin: Sigil One is at ${s1}. Sigil Two is at ${s2}. Crescent Portal is at ${ex}. `
     + `Fast footing: ${br}. Hazard: ${hz}. Press Tab to cycle landmarks and Space to plot.`;
 
@@ -2841,11 +2841,11 @@ function shareResultCard() {
   }
   const sign = lastScore.deltaSec <= 0 ? '' : '+';
   const mark = tampered ? '🤡 ' : '';
-  const text = `${mark}ECLIPSELINE · Daily Atlas #${dailyAtlas.dayNum} · ${map.name}\n`
+  const text = `${mark}ECLIPSE LINE · Daily Atlas #${dailyAtlas.dayNum} · ${map.name}\n`
     + `${lastScore.verdict} | ${lastScore.matchPct}% Match | ${sign}${lastScore.deltaSec.toFixed(1)}s\n`
     + `${lastScore.epitaph}\n${gridStr}`;
   if (navigator.share) {
-    navigator.share({ title: 'Eclipseline — Daily Atlas', text }).catch(() => copyTextSafe(text, 'Daily share card copied!'));
+    navigator.share({ title: 'Eclipse Line — Daily Atlas', text }).catch(() => copyTextSafe(text, 'Daily share card copied!'));
   } else {
     copyTextSafe(text, 'Daily share card copied!');
   }
@@ -2882,7 +2882,7 @@ export function playVegaForgeIntro() {
   tWrap.className = 'vf-title-wrap';
   const h1 = document.createElement('div');
   h1.className = 'vf-title-main';
-  h1.textContent = 'ECLIPSELINE';
+  h1.textContent = 'ECLIPSE LINE';
   const sub = document.createElement('div');
   sub.className = 'vf-title-sub';
   sub.textContent = 'A VEGA FORGE DAILY ATLAS';
