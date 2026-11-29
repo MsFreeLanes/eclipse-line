@@ -1,0 +1,11 @@
+# Local build outputs & IDE/MCP configs (never publish to GitHub)
+dist/
+node_modules/
+.mcp.json
+.vscode/
+opencode.json
+opencode.json.*
+*.bak
+*.bak*
+.DS_Store
+Thumbs.db

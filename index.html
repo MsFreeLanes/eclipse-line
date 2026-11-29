@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090A10">
+<title>Eclipseline — Daily Route-Drawing Puzzle Game</title>
+<meta name="description" content="Plot a fast route across bridges, dodge stampeding beasts, and outrun a hidden Robber in 3.5 seconds. Free daily dark-fantasy browser puzzle with blind voice mode.">
+<meta property="og:site_name" content="Vega Forge">
+<meta property="og:title" content="Eclipseline — Daily Route-Drawing Puzzle Game">
+<meta property="og:description" content="Trace a dry line through Sigil I and II, dodge live beasts, and outrun a hidden Robber in 3.5 seconds. Free daily Bio-Celestial puzzle by Vega Forge.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="./assets/vega_forge.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Eclipseline — Daily Route-Drawing Puzzle Game">
+<meta name="twitter:description" content="Daily Bio-Celestial route-drawing puzzle by Vega Forge with blind voice navigation.">
+<meta name="twitter:image" content="./assets/vega_forge.jpg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%2305070C'/%3E%3Ccircle cx='18' cy='18' r='14' fill='none' stroke='%23DFB960' stroke-width='1.8'/%3E%3Cpath d='M18 4L21 15L32 18L21 21L18 32L15 21L4 18L15 15Z' fill='%2300E5FF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body data-phase="ready">
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="brand-left">
+      <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="15.5" stroke="#DFB960" stroke-width="1.5" stroke-opacity="0.85"/>
+        <circle cx="18" cy="18" r="11" stroke="#DFB960" stroke-width="0.8" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+        <path d="M18 3.5L20.8 15.2L32.5 18L20.8 20.8L18 32.5L15.2 20.8L3.5 18L15.2 15.2L18 3.5Z" fill="#00E5FF" stroke="#07090F" stroke-width="1"/>
+      </svg>
+      <div class="brand-copy">
+        <div class="brand-line">
+          <span class="font-serif-title brand-title">ECLIPSELINE</span>
+          <span id="atlasBadge" class="badge-gold font-mono-num">Daily Atlas #1</span>
+          <span id="clownBadge" class="badge-clown font-mono-num" hidden title="Permanent Anti-Tamper Lock">🤡 TAMPERED</span>
+        </div>
+        <div id="dailyEventLine" class="event-sub font-mono-num">Vega Forge · Daily World Event</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="rushModeBtn" type="button" class="gold-btn btn-sm">Speed (3.5s)</button>
+      <button id="scoutBtn" type="button" class="gold-btn btn-sm">Scout</button>
+      <button id="muteBtn" type="button" class="gold-btn btn-sm">Sound: On</button>
+      <button id="assistBtn" type="button" class="gold-btn btn-sm" aria-haspopup="dialog" aria-controls="assistModal">Assist</button>
+      <button id="helpBtn" type="button" class="gold-btn btn-sm">Rules</button>
+    </div>
+  </header>
+
+  <!-- Single-Row Scrollable Biome Strip (.no-scrollbar) -->
+  <nav id="biomeNav" class="biome-strip no-scrollbar" aria-label="Select Biome Map"></nav>
+
+  <!-- Main Responsive Layout: 9:16 Interactive Map Stage + Tactical Side Panel -->
+  <main class="main-grid">
+
+    <!-- Mobile 9:16 Interactive Map Stage -->
+    <section class="stage-col">
+      <div id="stageShell" class="stage-shell">
+        <span class="brass-corner tl" aria-hidden="true"></span>
+        <span class="brass-corner tr" aria-hidden="true"></span>
+        <span class="brass-corner bl" aria-hidden="true"></span>
+        <span class="brass-corner br" aria-hidden="true"></span>
+
+        <img id="mapBgImg" class="stage-bg veiled" alt="Active Eclipseline biome map" hidden>
+        <canvas id="gameCanvas" tabindex="0" aria-label="Eclipseline 9:16 route-drawing map. Press B for Blind Clock-Face Voice Briefing."></canvas>
+
+        <!-- High-Pressure Countdown Bar & Status Overlay (fades to 28% while drawing) -->
+        <div id="hudTopOverlay" class="hud-top-overlay">
+          <div class="timer-track">
+            <div id="timerBar" class="timer-fill"></div>
+          </div>
+          <div class="hud-meta-row">
+            <div id="statusPill" class="status-pill">Drag Origin → Sigil I → Sigil II → Portal</div>
+            <div class="hud-pills-right">
+              <div id="sigilBadge" class="sigil-pill font-mono-num">SIGILS 0/2</div>
+              <div id="timerReadout" class="timer-pill font-mono-num">3.5s</div>
+            </div>
+          </div>
+          <div id="duelBanner" class="duel-pill font-mono-num" hidden>#DUEL GHOST ACTIVE</div>
+        </div>
+
+        <!-- Ready / Start Chaos Gate -->
+        <div id="readyOverlay" class="ready-overlay">
+          <div class="reveal-card ready-card">
+            <div class="ready-kicker font-mono-num">A VEGA FORGE DAILY ATLAS</div>
+            <div id="readyBiomeName" class="font-serif-title ready-title">Starbrook Crossing</div>
+            <p class="ready-desc">
+              Link <strong class="txt-cyan">Sigil I &amp; II</strong> across bridges and stepping stones, dodge live beasts, and outrun the hidden <strong class="txt-crimson">Robber</strong> to the Crescent Portal.
+            </p>
+            <div class="ready-btns">
+              <button id="startCasualBtn" type="button" class="gold-btn btn-md">Casual (∞)</button>
+              <button id="startRunBtn" type="button" class="cyan-btn btn-md">Speed (3.5s)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Dock (Drawing State — fades to 28% while actively dragging) -->
+        <div id="drawDock" class="draw-dock hidden">
+          <button id="clearBtn" type="button" class="gold-btn btn-sm">Redraw</button>
+          <button id="lockBtn" type="button" class="cyan-btn btn-grow" disabled>Lock Prediction</button>
+        </div>
+
+        <!-- Collapsed Minimal Watch Pill (Shown while Robber runs so map stays unobstructed!) -->
+        <div id="watchDock" class="watch-dock hidden">
+          <span class="watch-dot" aria-hidden="true"></span>
+          <span id="watchText" class="watch-text font-mono-num">Robber navigating chaos…</span>
+          <button id="skipWatchBtn" type="button" class="watch-skip">Results &raquo;</button>
+        </div>
+
+        <!-- Post-Guess Route Reveal Panel (Hidden during watching; expands once finished!) -->
+        <div id="revealPanel" class="reveal-panel reveal-card hidden">
+          <div class="reveal-head">
+            <span class="font-serif-title reveal-title">ROBBER REVEAL</span>
+            <span id="verdictBadge" class="verdict-badge font-mono-num">BEAT THE ROBBER</span>
+          </div>
+
+          <div id="storyEpitaph" class="story-epitaph"></div>
+
+          <div class="reveal-metrics-row">
+            <div id="shareGrid" class="share-grid" aria-label="5x5 route grid"></div>
+            <div class="metric-trio">
+              <div class="metric-box">
+                <div id="metricMatch" class="metric-val font-mono-num">--%</div>
+                <div class="metric-lbl">Match</div>
+              </div>
+              <div class="metric-box">
+                <div id="metricDelta" class="metric-val font-mono-num">--</div>
+                <div class="metric-lbl">vs Robber</div>
+              </div>
+              <div class="metric-box">
+                <div id="metricRank" class="metric-val font-mono-num">--</div>
+                <div class="metric-lbl">Rank</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Replay Scrubber -->
+          <div class="scrubber-row">
+            <label for="replayScrubber" class="scrubber-lbl font-mono-num">REPLAY</label>
+            <input id="replayScrubber" type="range" min="0" max="100" value="100" aria-label="Replay timeline scrubber">
+            <span id="scrubberTime" class="scrubber-lbl font-mono-num">0.0s</span>
+          </div>
+
+          <div class="reveal-legend">
+            <div class="legend-dots">
+              <span class="leg-cyan">● Yours</span>
+              <span class="leg-crimson">● Robber</span>
+              <span class="leg-gold">● Heat</span>
+            </div>
+            <span id="decoyStatus" class="leg-violet font-mono-num">Clean Cut</span>
+          </div>
+
+          <div class="reveal-actions">
+            <button id="rewatchBtn" type="button" class="gold-btn btn-xs">Rewatch</button>
+            <button id="replayBtn" type="button" class="gold-btn btn-xs">Retry</button>
+            <button id="shareBtn" type="button" class="cyan-btn btn-xs btn-grow">Share</button>
+            <button id="duelBtn" type="button" class="gold-btn btn-xs">#duel</button>
+            <button id="nextMapBtn" type="button" class="gold-btn btn-xs">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tactical Briefing & Route Telemetry Side Panel -->
+    <aside class="side-col">
+      <div class="celestial-panel panel-pad">
+        <div class="panel-head">
+          <h2 id="panelBiomeTitle" class="font-serif-title panel-title">Starbrook Crossing</h2>
+          <span id="panelChapter" class="font-mono-num panel-chapter">MAP 1 / 6</span>
+        </div>
+        <p id="panelBiomeDesc" class="panel-desc"></p>
+
+        <div class="telemetry-grid">
+          <div class="tele-box">
+            <div class="tele-lbl">Your Time</div>
+            <div id="liveTime" class="tele-val font-mono-num txt-cyan">--</div>
+          </div>
+          <div class="tele-box">
+            <div class="tele-lbl">Route Length</div>
+            <div id="liveDist" class="tele-val font-mono-num">0 m</div>
+          </div>
+          <div class="tele-box">
+            <div class="tele-lbl">Puzzles Solved</div>
+            <div id="solvedCount" class="tele-val font-mono-num txt-gold">0 / 12</div>
+          </div>
+        </div>
+
+        <!-- Terrain Speed & Hazard Key -->
+        <div class="speed-key font-mono-num">
+          <div class="key-chip key-cyan">Bridge 1.25&times;</div>
+          <div class="key-chip key-gold">Stones 0.95&times;</div>
+          <div class="key-chip key-violet">Water 0.42&times;</div>
+          <div class="key-chip key-crimson">Fire/Cart 0.32&times;</div>
+        </div>
+
+        <!-- Biome Clues & Living Society Lore -->
+        <div class="clues-stack">
+          <p class="clue-line"><span class="dot-cyan">●</span> <strong>Footing:</strong> <span id="clueOptimal"></span></p>
+          <p class="clue-line"><span class="dot-crimson">●</span> <strong>Robber:</strong> <span id="clueRobber"></span></p>
+          <p class="clue-line"><span class="dot-violet">●</span> <strong>Hazards:</strong> <span id="clueDecoy"></span></p>
+          <p class="clue-line"><span class="dot-gold">●</span> <strong>Society &amp; Bestiary:</strong> <span id="clueLore"></span></p>
+        </div>
+      </div>
+
+      <!-- Daily Session Scorecard (XSS-safe textContent) -->
+      <div class="celestial-panel panel-pad">
+        <div class="scorecard-head">
+          <h3 class="scorecard-title font-mono-num">Session Scorecard</h3>
+          <div class="scorecard-tools">
+            <button id="copyLogBtn" type="button" class="link-btn font-mono-num">Copy Playtest Log</button>
+            <button id="resetAllBtn" type="button" class="link-btn font-mono-num">Reset Progress</button>
+          </div>
+        </div>
+        <div id="scoreList" class="score-list"></div>
+      </div>
+
+      <footer class="creator-footer font-mono-num">
+        Eclipseline by Vega Forge (MsFreeLane) · Daily Atlas V1.0
+      </footer>
+    </aside>
+  </main>
+
+  <!-- Single Assist Drawer Modal (#assistModal) -->
+  <div id="assistModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="assistHeading">
+    <div class="modal-box celestial-panel">
+      <div class="modal-head">
+        <h2 id="assistHeading" class="font-serif-title modal-title">Assist &amp; Accessibility</h2>
+        <button id="closeAssistBtn" type="button" class="modal-x" aria-label="Close Assist">&times;</button>
+      </div>
+      <div class="assist-stack">
+        <div class="assist-item">
+          <div>
+            <div class="assist-name">Blind Clock-Face Voice Briefing <kbd>B</kbd></div>
+            <div class="assist-note">Speaks bearings &amp; distances for Origin, Sigils I &amp; II, Portal, and hazards.</div>
+          </div>
+          <button id="briefingBtn" type="button" class="gold-btn btn-xs">Speak (B)</button>
+        </div>
+        <div class="assist-item">
+          <div>
+            <div class="assist-name">Voice Route Plotting <kbd>V</kbd></div>
+            <div class="assist-note">Speak waypoints like “sigil one, sigil two, portal” or “bridge, portal”.</div>
+          </div>
+          <button id="voicePlotBtn" type="button" class="cyan-btn btn-xs">Listen (V)</button>
+        </div>
+        <div class="assist-item">
+          <div>
+            <div class="assist-name">Landmark Cycling <kbd>Tab</kbd> / <kbd>Space</kbd></div>
+            <div class="assist-note">Cycles Sigils, Bridges, Landmarks &amp; Portal; Space auto-weaves waypoints.</div>
+          </div>
+          <button id="cycleFocusBtn" type="button" class="gold-btn btn-xs">Cycle</button>
+        </div>
+        <label class="assist-item assist-check">
+          <div>
+            <div class="assist-name">3D Stereo Sonar</div>
+            <div class="assist-note">Pans sonar pings left/right toward next Sigil and warns near hazards.</div>
+          </div>
+          <input id="toggleSonar" type="checkbox">
+        </label>
+        <label class="assist-item assist-check">
+          <div>
+            <div class="assist-name">High-Contrast 5&times;5 Glyphs</div>
+            <div class="assist-note">Adds crisp 5&times;5 pixel glyphs on Origin, Portal, Sigils, and Hazards.</div>
+          </div>
+          <input id="toggleGlyphs" type="checkbox">
+        </label>
+        <label class="assist-item assist-check">
+          <div>
+            <div class="assist-name">Calm Sky (Reduced Motion)</div>
+            <div class="assist-note">Disables screen shake, softens sky FX, and skips studio intro motion.</div>
+          </div>
+          <input id="toggleCalmSky" type="checkbox">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpHeading">
+    <div class="modal-box celestial-panel">
+      <div class="modal-head">
+        <h2 id="helpHeading" class="font-serif-title modal-title">How to Play Eclipseline</h2>
+        <button id="closeHelpBtn" type="button" class="modal-x" aria-label="Close How to Play">&times;</button>
+      </div>
+      <ol class="rules-list">
+        <li><strong>Link Sigil I &amp; II:</strong> Drag the spinning cyan compass star from the Golden Compass-Rose Origin through Sigil I and Sigil II to the Crescent Portal — touching the Portal auto-submits!</li>
+        <li><strong>Read Terrain &amp; Chaos:</strong> Bridges boost speed (+25%) with 0.22s Bridge Coyote-Time; stepping stones keep you dry; deep water, fires, wagons, and live beasts slow or shove runners.</li>
+        <li><strong>Outsmart the Hidden Robber:</strong> The Robber stays hidden during planning, then races live while tripping Watch Bells, scattering spice stalls, and flushing courier birds.</li>
+      </ol>
+      <div class="rules-keys font-mono-num">Keys: 1–6 Biomes · Space Start/Plot · R Redraw · Enter Lock · M Mute · B Voice Briefing · V Voice Plot · Tab Cycle</div>
+      <button id="startPlayingBtn" type="button" class="cyan-btn btn-md btn-full">Back to Atlas</button>
+    </div>
+  </div>
+
+  <!-- Screen Reader & Toast -->
+  <div id="ariaLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
